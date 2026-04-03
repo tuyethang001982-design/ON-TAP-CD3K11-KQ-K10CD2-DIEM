@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTPL 12 - Giải Thích Đáp ÁN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-blue: #0f172a;
+            --ocean-blue: #1e40af;
+            --accent-red: #ef4444;
+            --soft-blue: #38bdf8;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 85% 85%, rgba(239, 68, 68, 0.05) 0%, transparent 50%),
+                #0f172a;
+            min-height: 100vh;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heading-font { font-family: 'Lexend', sans-serif; }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border-radius: 2.5rem;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: #cbd5e1;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--soft-blue);
+            color: white;
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            color: #10b981 !important;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: #ef4444 !important;
+        }
+
+        .badge-header {
+            background: linear-gradient(to right, #1e40af, #ef4444);
+            padding: 4px 16px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .explanation-box {
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-glow {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+            background: linear-gradient(90deg, #1e40af, #38bdf8, #ef4444);
+            background-size: 200% 100%;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div id="game-card" class="glass-card w-full max-w-2xl p-6 md:p-10 relative overflow-hidden">
+        
+        <div class="text-center">
+            <div class="badge-header text-white uppercase">KTPL 12 - THỊ TRƯỜNG LAO ĐỘNG & VIỆC LÀM</div>
+        </div>
+
+        <!-- Màn hình bắt đầu -->
+        <div id="start-screen" class="text-center py-6">
+            <h1 class="heading-font text-4xl font-black mb-2 tracking-tight">
+                <span class="text-white">THÔNG TIN</span><br>
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-rose-400 uppercase">Học sinh</span>
+            </h1>
+            <div class="max-w-md mx-auto space-y-4 my-8">
+                <input type="text" id="user-name" placeholder="Họ và tên học sinh..." class="w-full py-4 px-6 bg-slate-800/50 rounded-2xl border border-slate-700 outline-none text-white font-bold focus:border-blue-500 transition-colors">
+                <input type="text" id="user-class" placeholder="Lớp (Ví dụ: 12A1)..." class="w-full py-4 px-6 bg-slate-800/50 rounded-2xl border border-slate-700 outline-none text-white font-bold focus:border-blue-500 transition-colors">
+            </div>
+            <button onclick="validateAndStart()" class="px-16 py-6 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-2xl transition-all shadow-xl heading-font text-xl">
+                BẮT ĐẦU LÀM BÀI
+            </button>
+        </div>
+
+        <!-- Màn hình trắc nghiệm -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="bg-slate-800/80 px-5 py-2 rounded-xl border border-slate-700">
+                    <h3 class="heading-font text-xl font-black text-blue-400">Câu <span id="q-count">1</span><span class="text-slate-600" id="q-total">/45</span></h3>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-900 h-2 rounded-full mb-8">
+                <div id="progress-bar" class="h-full w-0 rounded-full transition-all duration-700 progress-glow"></div>
+            </div>
+
+            <div id="question-container">
+                <div class="bg-slate-800/50 rounded-[1.5rem] p-6 mb-6 border border-slate-700/50">
+                    <h2 id="question-text" class="text-lg md:text-xl font-bold text-white leading-relaxed"></h2>
+                </div>
+                <div id="options-grid" class="space-y-3"></div>
+
+                <!-- Phần giải thích (ẩn mặc định) -->
+                <div id="explanation-container" class="hidden mt-6 explanation-box">
+                    <div id="feedback-tag" class="font-black uppercase text-sm mb-2"></div>
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700">
+                        <p id="explanation-text" class="text-slate-300 text-sm leading-relaxed"></p>
+                    </div>
+                    <button onclick="advance()" class="w-full mt-4 py-4 bg-white text-slate-900 font-black rounded-xl hover:bg-blue-400 hover:text-white transition-all uppercase tracking-widest text-sm">
+                        Tiếp theo ➜
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Màn hình kết quả -->
+        <div id="result-screen" class="hidden text-center">
+            <div class="text-7xl mb-6">🏆</div>
+            <h2 class="heading-font text-4xl font-black text-white mb-2">HOÀN THÀNH</h2>
+            <div class="my-8 py-8 px-12 bg-slate-800/40 rounded-[2rem] border border-white/5 inline-block">
+                <div class="text-7xl font-black text-blue-400 heading-font" id="final-score">0.0</div>
+                <div class="text-slate-500 text-xs font-bold uppercase mt-2">Tổng điểm hệ 10</div>
+            </div>
+            <div id="submission-status" class="text-slate-400 text-sm animate-pulse">Đang lưu kết quả...</div>
+        </div>
+    </div>
+
+    <form id="google-form-bridge" target="hidden_iframe" action="https://docs.google.com/forms/d/e/1FAIpQLSfJvQPvYpNc-etn4yuewEA1oxrbrrbl42tMa8BAjjTfPehoVw/formResponse" method="POST" class="hidden">
+        <input type="hidden" name="entry.926838113" id="field-name">
+        <input type="hidden" name="entry.2132635346" id="field-class">
+        <input type="hidden" name="entry.1044470924" id="field-score">
+    </form>
+    <iframe name="hidden_iframe" id="hidden_iframe" class="hidden"></iframe>
+
+    <script>
+        const questions = [
+            { q: "Câu 1: Hoạt động có mục đích, có ý thức của con người nhằm tạo ra các sản phẩm phục vụ cho các nhu cầu của đời sống xã hội là nội dung của khái niệm", a: ["lao động.", "cạnh tranh.", "thất nghiệp.", "cung cầu."], c: 0, e: "Lao động là hoạt động cốt lõi của con người để tạo ra của cải vật chất và tinh thần phục vụ đời sống." },
+            { q: "Câu 2: Trong hoạt động sản xuất, lao động có vai trò như là một yếu tố", a: ["đầu vào.", "đầu ra.", "thứ yếu.", "độc lập."], c: 0, e: "Lao động cùng với tư liệu sản xuất là các yếu tố đầu vào không thể thiếu để tiến hành quá trình sản xuất." },
+            { q: "Câu 3: Là sự thỏa thuận giữa người bán sức lao động và người mua sức lao động về tiền công, tiền lương và các điều kiện làm việc khác là nội dung của khái niệm", a: ["thị trường lao động.", "thị trường tài chính.", "thị trường tiền tệ.", "thị trường công nghệ"], c: 0, e: "Thị trường lao động là nơi diễn ra các giao dịch, thỏa thuận về việc mua bán sức lao động giữa người thuê và người làm thuê." },
+            { q: "Câu 4: Khi tham gia vào thị trường lao động, người bán sức lao động và người mua sức lao động thỏa thuận nội dung nào dưới đây?", a: ["Tiền công, tiền lương.", "Điều kiện đi nước ngoài.", "Điều kiện xuất khẩu lao động.", "Tiền môi giới lao động."], c: 0, e: "Tiền công, tiền lương là nội dung quan trọng nhất trong các thỏa thuận tại thị trường lao động." },
+            { q: "Câu 5: Khi tham gia vào thị trường lao động, người bán sức lao động và người mua sức lao động có thể lựa chọn hình thức thỏa thuận nào dưới đây?", a: ["Bằng văn bản.", "Bằng tiền đặt cọc.", "Bằng tài sản cá nhân.", "Bằng quyền lực."], c: 0, e: "Hình thức phổ biến và mang tính pháp lý cao nhất là thỏa thuận bằng văn bản (hợp đồng lao động)." },
+            { q: "Câu 6: Khi tham gia vào thị trường lao động, người bán sức lao động và người mua sức lao động có thể lựa chọn hình thức thỏa thuận nào dưới đây?", a: ["Bằng miệng.", "Bằng tiền.", "Bằng tài sản.", "Bằng quyền lực."], c: 0, e: "Bên cạnh văn bản, các thỏa thuận bằng miệng cũng được chấp nhận trong một số quan hệ lao động đơn giản." },
+            { q: "Câu 7: Khi tham gia vào thị trường lao động, việc ký kết hợp đồng mua bán sức lao động giữa người bán sức lao động và người mua sức lao động được thực hiện theo nguyên tắc nào dưới đây?", a: ["Tự nguyện.", "Cưỡng chế.", "Cưỡng bức.", "Tự giác."], c: 0, e: "Tự nguyện là nguyên tắc hàng đầu của mọi giao dịch dân sự và kinh tế, bao gồm cả quan hệ lao động." },
+            { q: "Câu 8: Khi tham gia vào thị trường lao động, việc ký kết hợp đồng mua bán sức lao động giữa người bán sức lao động và người mua sức lao động được thực hiện theo nguyên tắc nào dưới đây?", a: ["Bình đẳng.", "Quyền uy.", "Phục tùng.", "Cưỡng chế."], c: 0, e: "Hai bên hoàn toàn bình đẳng về mặt pháp lý khi tham gia xác lập quan hệ lao động." },
+            { q: "Câu 9: Khi tham gia vào thị trường lao động, việc ký kết hợp đồng mua bán sức lao động giữa người bán sức lao động và người mua sức lao động được thực hiện theo nguyên tắc nào dưới đây?", a: ["Trực tiếp.", "Gián tiếp.", "Ủy quyền.", "Đại diện."], c: 0, e: "Thông thường các bên trực tiếp giao kết để đảm bảo quyền lợi và nghĩa vụ sát thực nhất." },
+            { q: "Câu 10: Khi tham gia vào thị trường lao động, người bán sức lao động còn có thể gọi là", a: ["cung về sức lao động.", "cầu về sức lao động.", "giá cả sức lao động.", "tiền tệ sức lao động."], c: 0, e: "Cung là bên sẵn sàng cung cấp hàng hóa/dịch vụ, trong trường hợp này là sức lao động." },
+            { q: "Câu 11: Khi tham gia vào thị trường lao động, người mua sức lao động còn có thể gọi là", a: ["cung về sức lao động.", "cầu về sức lao động.", "giá cả sức lao động.", "tiền tệ sức lao động."], c: 1, e: "Cầu lao động thể hiện nhu cầu thuê mướn nhân lực của các tổ chức, doanh nghiệp." },
+            { q: "Câu 12: Khi tham gia vào thị trường lao động, cung về sức lao động gắn liền với chủ thể nào dưới đây?", a: ["Người bán sức lao động.", "Người mua sức lao động.", "Người môi giới lao động.", "Người phân phối lao động."], c: 0, e: "Người bán sức lao động chính là người tạo ra 'Cung' trên thị trường này." },
+            { q: "Câu 13: Khi tham gia vào thị trường lao động, cầu về sức lao động gắn liền với chủ thể nào dưới đây?", a: ["Người bán sức lao động.", "Người mua sức lao động.", "Người môi giới lao động.", "Người phân phối lao động."], c: 1, e: "Người mua (chủ sử dụng) chính là bên tạo ra 'Cầu' lao động." },
+            { q: "Câu 14: Một trong những yếu tố cấu thành thị trường lao động là", a: ["người bán sức lao động.", "nhà quản lý lao động.", "Tổ chức công đoàn.", "Bộ trưởng bộ lao động."], c: 0, e: "Thị trường cần có 3 yếu tố: Người mua, người bán và giá cả. Người bán ở đây là người bán sức lao động." },
+            { q: "Câu 15: Một trong những yếu tố cấu thành thị trường lao động là", a: ["người mua sức lao động.", "nhà đầu tư chứng khoán.", "nhân viên ngân hàng.", "người giới thiệu việc làm."], c: 0, e: "Người mua sức lao động (người sử dụng) là chủ thể quan trọng của thị trường lao động." },
+            { q: "Câu 16: Một trong những yếu tố cấu thành thị trường lao động là", a: ["giá cả sức lao động.", "tỷ giá hối đoái tiền tệ.", "thị trường tiền tệ.", "thị trường chứng khoán."], c: 0, e: "Giá cả sức lao động (tiền lương) là yếu tố điều tiết cung cầu trên thị trường lao động." },
+            { q: "Câu 17: Trong mối quan hệ giữa thị trường việc làm và thị trường lao động, khi khả năng cung ứng lao động lớn hơn khả năng tạo việc làm sẽ dẫn đến hiện tượng nào trong xã hội gia tăng?", a: ["Lạm phát.", "Thất nghiệp.", "Cạnh tranh.", "Khủng hoảng."], c: 1, e: "Thừa lao động so với số việc làm có sẵn tất yếu dẫn đến thất nghiệp." },
+            { q: "Câu 18: Trong mối quan hệ giữa thị trường việc làm và thị trường lao động, khi khả năng tạo việc làm lớn hơn khả năng cung ứng lao động sẽ dẫn đến hiện tượng nào trong xã hội gia tăng?", a: ["Thất nghiệp.", "Thiếu lao động.", "Thiếu việc làm.", "Lạm phát."], c: 1, e: "Khi nhu cầu việc làm cao mà không có đủ người đáp ứng thì xã hội sẽ rơi vào tình trạng thiếu lao động." },
+            { q: "Câu 19: Khi thị trường việc làm ngày càng tăng sẽ làm cho thị trường lao động có xu hướng", a: ["tăng.", "giảm.", "giữ nguyên.", "cân bằng."], c: 0, e: "Nhiều việc làm hơn sẽ kích thích sự trao đổi và giao dịch trên thị trường lao động sôi động hơn." },
+            { q: "Câu 20: Khi thị trường lao động ngày càng phong phú và đa dạng sẽ thúc đẩy thị trường việc làm có xu hướng", a: ["tăng.", "giảm.", "giữ nguyên.", "cân bằng."], c: 0, e: "Thị trường lao động và thị trường việc làm có mối quan hệ tương hỗ tỷ lệ thuận với nhau." },
+            { q: "Câu 21: Việc giải quyết tốt mối quan hệ giữa thị trường việc làm và thị trường lao động sẽ góp phần gia tăng việc làm, giảm", a: ["lạm phát.", "thất nghiệp.", "đầu cơ.", "khủng hoảng."], c: 1, e: "Sự cân bằng cung cầu lao động sẽ tối thiểu hóa tỷ lệ thất nghiệp trong xã hội." },
+            { q: "Câu 22: Việc giải quyết tốt mối quan hệ giữa thị trường việc làm và thị trường lao động sẽ góp phần giảm thất nghiệp và gia tăng nhiều", a: ["việc làm.", "thất nghiệp.", "lạm phát.", "khủng hoảng."], c: 0, e: "Mục tiêu của chính sách kinh tế là tối ưu hóa thị trường để tạo ra nhiều việc làm nhất có thể." },
+            { q: "Câu 23: Trong bối cảnh nền kinh tế nước ta hiện nay, xu hướng tuyển dụng lao động trong đó lao động trong lĩnh vực nông nghiệp có xu hướng", a: ["giảm.", "tăng.", "giữ nguyên.", "không đổi."], c: 0, e: "Công nghiệp hóa làm giảm tỷ trọng lao động trong nông nghiệp." },
+            { q: "Câu 24: Trong bối cảnh nền kinh tế nước ta hiện nay, xu hướng tuyển dụng lao động trong đó lao động trong lĩnh vực công nghiệp có xu hướng", a: ["giảm.", "tăng.", "giữ nguyên.", "không đổi."], c: 1, e: "Sự dịch chuyển từ nông nghiệp sang công nghiệp là đặc thù của các nền kinh tế đang phát triển." },
+            { q: "Câu 25: Trong bối cảnh nền kinh tế nước ta hiện nay, xu hướng tuyển dụng lao động trong đó lao động trong lĩnh vực dịch vụ có xu hướng", a: ["giảm.", "tăng.", "giữ nguyên.", "không đổi."], c: 1, e: "Kinh tế tri thức thúc đẩy tỷ trọng lao động dịch vụ tăng nhanh." },
+            { q: "Câu 26: Trong bối cảnh nền kinh tế nước ta hiện nay, xu hướng tuyển dụng lao động của các doanh nghiệp có nhiều thay đổi, trong đó lao động có đặc trưng nào dưới đây chiếm ưu thế trong tuyển dụng?", a: ["Lao động được đào tạo.", "Lao động không qua đào tạo.", "Lao động giản đơn.", "lao động có trình độ thấp."], c: 0, e: "Cuộc cách mạng công nghiệp 4.0 đòi hỏi lao động phải có kỹ năng và được đào tạo bài bản." },
+            { q: "Câu 27: Trong bối cảnh nền kinh tế nước ta hiện nay, tốc độ tăng lao động trong khu vực dịch vụ có xu hướng như thế nào đối với tốc độ tăng lao động trong các khu vực sản xuất vật chất?", a: ["Tăng nhanh hơn.", "Tăng chậm hơn.", "Giảm sâu hơn.", "Luôn cân bằng."], c: 0, e: "Khu vực dịch vụ thường có tiềm năng tạo việc làm lớn và nhanh hơn sản xuất vật chất thuần túy." },
+            { q: "Câu 28: Trong bối cảnh nền kinh tế nước ta hiện nay, các doanh nghiệp có xu hướng tuyển dụng lao động", a: ["chất lượng cao.", "chất lượng thấp.", "không đào tạo.", "không trình độ."], c: 0, e: "Chất lượng lao động cao là chìa khóa cạnh tranh của doanh nghiệp." },
+            { q: "Câu 29: Theo quy định của pháp luật, chủ thể nào dưới đây đóng vai trò là người lao động", a: ["Người làm việc cho người sử dụng lao động theo thoả thuận.", "Người nông dân làm việc trồng trọt trong trang trại của mình.", "Người làm thuê theo từng vụ việc hằng ngày và được trả tiền ngay theo công việc.", "Anh em trong gia đình giúp nhau thu hoạch mùa."], c: 0, e: "Người lao động là người làm việc theo thỏa thuận, chịu sự quản lý và được trả lương." },
+            { q: "Câu 30: Theo quy định của pháp luật, chủ thể nào dưới đây là người sử dụng lao động theo đúng pháp luật?", a: ["Bất kì cá nhân nào có sử dụng người lao động làm việc cho mình.", "Doanh nghiệp, cá nhân có sử dụng người lao động theo thoả thuận.", "Bất kì người sản xuất kinh doanh nào có người lao động làm việc.", "Bất kì hộ gia đình nào có nhu cầu tuyển dụng lao động."], c: 1, e: "Chủ thể sử dụng lao động phải có tư cách pháp lý và giao kết theo thỏa thuận pháp luật." },
+            { q: "Câu 31: Theo quy định của pháp luật, hợp đồng lao động không bao gồm nội dung nào dưới đây?", a: ["Mức lương của người lao động.", "Thời giờ làm việc, thời giờ nghỉ ngơi.", "Sở thích của người lao động.", "Bảo hiểm xã hội và thất nghiệp."], c: 2, e: "Sở thích cá nhân không phải là điều khoản có giá trị pháp lý trong hợp đồng lao động chuyên nghiệp." },
+            { q: "Câu 32: Xu hướng tuyển dụng những người đã được đào tạo ngày một tăng và chiếm ưu thế so với người chưa qua đào tạo là xu hướng của thị trường nào dưới đây?", a: ["Lao động.", "Kinh doanh.", "Việc làm.", "Sản xuất."], c: 0, e: "Đây là xu hướng về chất lượng cung - cầu trên thị trường lao động hiện đại." },
+            { q: "Câu 33: Hiện nay, xu hướng tuyển dụng lao động của thị trường lao động trong nông nghiệp, công nghiệp và dịch vụ diễn ra theo hướng", a: ["lao động trong dịch vụ giảm so với lao động trong nông nghiệp.", "lao động trong công nghiệp giảm so với lao động trong nông nghiệp.", "lao động trong nông nghiệp giảm, lao động trong công nghiệp và dịch vụ tăng.", "lao động trong nông nghiệp tăng so với lao động trong công nghiệp và dịch vụ."], c: 2, e: "Đây là quy luật chuyển dịch cơ cấu kinh tế theo hướng hiện đại hóa." },
+            { q: "Câu 34: Thị trường lao động là nơi diễn ra thoả thuận giữa người lao động và người sử dụng lao động được thể hiện cụ thể trong", a: ["hợp đồng lao động.", "Hiến pháp.", "Luật lao động.", "Điều lệ công ty"], c: 0, e: "Hợp đồng lao động là văn bản cụ thể hóa các cam kết của hai bên trên thị trường." },
+            { q: "Câu 35: Những hoạt động lao động tạo ra thu nhập mà pháp luật không cấm là nội dung của khái niệm", a: ["thất nghiệp.", "lao động.", "việc làm.", "sức lao động."], c: 2, e: "Mọi hoạt động sinh lời không vi phạm pháp luật đều được coi là việc làm hợp pháp." },
+            { q: "Câu 36: Việc làm là hoạt động lao động tạo ra thu nhập mà pháp luật", a: ["bắt buộc.", "cấm.", "không cấm.", "quy định."], c: 2, e: "Điều kiện cần để một hoạt động được gọi là việc làm là 'không bị pháp luật cấm'." },
+            { q: "Câu 37: Trong đời sống xã hội, mỗi cá nhân có thể tham gia vào nhiều việc làm", a: ["khác nhau.", "bị cấm.", "bắt buộc.", "miễn phí."], c: 0, e: "Luật pháp cho phép cá nhân được làm nhiều công việc khác nhau để tăng thu nhập." },
+            { q: "Câu 38: Trong đời sống xã hội, việc người lao động dành toàn bộ thời gian vào làm một công việc mà pháp luật không cấm và mang lại thu nhập cho bản thân thì hoạt động đó được gọi là", a: ["việc làm phi lợi nhuận.", "có việc làm chính thức.", "việc làm bán thời gian.", "việc làm không ổn định."], c: 1, e: "Làm việc toàn thời gian theo cam kết thường được gọi là việc làm chính thức." },
+            { q: "Câu 39: Trong đời sống xã hội, việc người lao động dành những thời gian rảnh để vào làm một công việc mà pháp luật không cấm và mang lại thu nhập cho bản thân thì hoạt động đó được gọi là", a: ["việc làm phi lợi nhuận.", "có việc làm chính thức.", "việc làm bán thời gian.", "việc làm không ổn định."], c: 2, e: "Dành thời gian rảnh hoặc một phần thời gian làm việc được gọi là việc làm bán thời gian (part-time)." },
+            { q: "Câu 40: Sự thoả thuận, xác lập hợp đồng làm việc giữa người lao động và người sử dụng lao động về việc làm, tiền lương và điều kiện làm việc được gọi là", a: ["thị trường tài chính.", "thị trường kinh doanh.", "thị trường việc làm.", "thị trường thất nghiệp."], c: 2, e: "Nơi xác lập các quan hệ về việc làm cụ thể được gọi là thị trường việc làm." },
+            { q: "Câu 41: Khi tham gia vào thị trường việc làm người lao động thỏa thuận những nội dung về việc làm, tiền lương và điều kiện làm việc với", a: ["người lao động.", "người sử dụng lao động.", "các tổ chức đoàn thể.", "đại diện công đoàn."], c: 1, e: "Người lao động thỏa thuận trực tiếp với người tuyển dụng (người sử dụng lao động)." },
+            { q: "Câu 42: Khi tham gia vào thị trường việc làm người lao động thỏa thuận với người sử dụng lao động về nội dung nào dưới đây?", a: ["tiền lương hưu.", "trợ cấp thất nghiệp.", "tiền công.", "trợ cấp thai sản."], c: 2, e: "Tiền công là thỏa thuận trực tiếp, các mục khác thường do chính sách bảo hiểm của nhà nước quy định." },
+            { q: "Câu 43: Khi tham gia vào thị trường việc làm người lao động không được thỏa thuận với người sử dụng lao động về nội dung nào dưới đây?", a: ["Tiền công.", "Việc làm.", "Lương hưu.", "Tiền thưởng."], c: 2, e: "Lương hưu do nhà nước quản lý thông qua bảo hiểm xã hội, không phải thỏa thuận trực tiếp trả hàng tháng." },
+            { q: "Câu 44: Đối với người lao động, khi tham gia vào thị trường việc làm nhằm mục đích nào dưới đây?", a: ["Tăng thu nhập cá nhân.", "Tìm kiếm việc làm cho mình.", "Tuyển được nhiều lao động mới.", "Hưởng phí trung gian môi giới."], c: 1, e: "Mục đích nguyên thủy của người lao động là tìm được vị trí việc làm phù hợp." },
+            { q: "Câu 45: Đối với người sử dụng lao động, khi tham gia vào thị trường việc làm nhằm mục đích", a: ["Tăng thu nhập cá nhân.", "Tìm kiếm việc làm cho mình.", "Tuyển dụng lao động phù hợp.", "Hưởng phí trung gian môi giới."], c: 2, e: "Chủ doanh nghiệp tham gia thị trường việc làm để tìm kiếm nhân sự đáp ứng yêu cầu công việc." }
+        ];
+
+        let currentIdx = 0, correctCount = 0;
+        let userName = "", userClass = "";
+        let isAnswered = false;
+        const totalQuestions = questions.length;
+
+        function validateAndStart() {
+            userName = document.getElementById('user-name').value.trim();
+            userClass = document.getElementById('user-class').value.trim();
+            if (!userName || !userClass) return alert("Vui lòng nhập tên và lớp!");
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('q-total').innerText = "/" + totalQuestions;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const data = questions[currentIdx];
+            document.getElementById('q-count').innerText = currentIdx + 1;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / totalQuestions) * 100}%`;
+            document.getElementById('explanation-container').classList.add('hidden');
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 rounded-xl text-left font-bold flex items-center";
+                btn.innerHTML = `<span class="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-slate-700 text-blue-400 rounded-lg mr-3 text-xs font-black uppercase">${String.fromCharCode(65+i)}</span>${opt}`;
+                btn.onclick = () => handleAnswer(i, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIdx, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const data = questions[currentIdx];
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            // Đánh dấu đáp án đúng
+            allBtns[data.c].classList.add('correct');
+
+            if (selectedIdx === data.c) {
+                correctCount++;
+                document.getElementById('feedback-tag').innerText = "Chính xác! ✨";
+                document.getElementById('feedback-tag').className = "font-black uppercase text-sm mb-2 text-emerald-400";
+            } else {
+                btnElement.classList.add('wrong');
+                document.getElementById('feedback-tag').innerText = "Chưa đúng ❌";
+                document.getElementById('feedback-tag').className = "font-black uppercase text-sm mb-2 text-rose-500";
+            }
+
+            // Hiện giải thích
+            document.getElementById('explanation-text').innerText = data.e;
+            document.getElementById('explanation-container').classList.remove('hidden');
+            
+            // Vô hiệu hóa tất cả các nút
+            allBtns.forEach(b => b.disabled = true);
+        }
+
+        function advance() {
+            currentIdx++;
+            if (currentIdx < totalQuestions) {
+                renderQuestion();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const rawScore = (correctCount / totalQuestions) * 10;
+            const finalScore = Math.round(rawScore * 10) / 10;
+            document.getElementById('final-score').innerText = finalScore.toFixed(1);
+
+            document.getElementById('field-name').value = userName;
+            document.getElementById('field-class').value = userClass;
+            document.getElementById('field-score').value = finalScore.toFixed(1);
+            document.getElementById('google-form-bridge').submit();
+
+            setTimeout(() => {
+                document.getElementById('submission-status').innerText = "Kết quả đã được ghi nhận!";
+                document.getElementById('submission-status').classList.remove('animate-pulse');
+                document.getElementById('submission-status').classList.add('text-emerald-400');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
